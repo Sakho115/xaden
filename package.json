@@ -1,7 +1,9 @@
 {
   "name": "neural-core",
   "private": true,
-  "version": "0.0.0",
+  "version": "2.6.0",
+  "description": "XADEN — Autonomous Multi-Agent 3D Architecture, Adaptive WebGL/WebGPU Engine & Control Center",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",

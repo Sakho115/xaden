@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="XADEN Neural Core v2.6 Banner">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#030712" />
+      <stop offset="55%" stop-color="#071126" />
+      <stop offset="100%" stop-color="#040918" />
+    </linearGradient>
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00f3ff" />
+      <stop offset="55%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#a855f7" />
+    </linearGradient>
+    <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#00f3ff" stop-opacity="0.45" />
+      <stop offset="55%" stop-color="#0ea5e9" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#030712" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="gridPat" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1e3a5f" stroke-width="0.6" stroke-opacity="0.35" />
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="320" rx="14" fill="url(#bgGrad)" />
+  <rect width="1200" height="320" rx="14" fill="url(#gridPat)" />
+  <rect x="1.5" y="1.5" width="1197" height="317" rx="13" fill="none" stroke="#38bdf8" stroke-opacity="0.28" stroke-width="1.5" />
+
+  <!-- Left 3D Orbital Specialist Mesh Graphic -->
+  <circle cx="205" cy="160" r="130" fill="url(#coreGlow)" />
+  <ellipse cx="205" cy="160" rx="108" ry="108" fill="none" stroke="#38bdf8" stroke-opacity="0.18" stroke-dasharray="4 6" stroke-width="1.2" />
+  <ellipse cx="205" cy="160" rx="80" ry="34" transform="rotate(-18 205 160)" fill="none" stroke="#00f3ff" stroke-opacity="0.32" stroke-width="1.2" />
+  <ellipse cx="205" cy="160" rx="80" ry="34" transform="rotate(24 205 160)" fill="none" stroke="#a855f7" stroke-opacity="0.3" stroke-width="1.2" />
+
+  <!-- Synapse Conduits -->
+  <path d="M 205 160 Q 150 110 118 92" fill="none" stroke="#ec4899" stroke-width="1.8" stroke-opacity="0.65" />
+  <path d="M 205 160 Q 256 108 292 92" fill="none" stroke="#a855f7" stroke-width="1.8" stroke-opacity="0.65" />
+  <path d="M 205 160 Q 272 152 318 164" fill="none" stroke="#00f3ff" stroke-width="1.8" stroke-opacity="0.65" />
+  <path d="M 205 160 Q 252 215 282 238" fill="none" stroke="#3b82f6" stroke-width="1.8" stroke-opacity="0.65" />
+  <path d="M 205 160 Q 158 215 128 238" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-opacity="0.65" />
+  <path d="M 205 160 Q 138 152 94 164" fill="none" stroke="#10b981" stroke-width="1.8" stroke-opacity="0.65" />
+
+  <!-- Central Xaden Hex Core -->
+  <polygon points="205,120 240,140 240,180 205,200 170,180 170,140" fill="#062238" stroke="#00f3ff" stroke-width="2" />
+  <circle cx="205" cy="160" r="18" fill="#00f3ff" fill-opacity="0.88" />
+  <circle cx="205" cy="160" r="26" fill="none" stroke="#7dd3fc" stroke-opacity="0.7" stroke-width="1.2" />
+
+  <!-- 6 Specialist Orbit Satellites -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" font-weight="700" text-anchor="middle">
+    <circle cx="118" cy="92" r="10" fill="#ec4899" fill-opacity="0.9" stroke="#fbcfe8" stroke-width="1.2" />
+    <text x="118" y="75" fill="#fbcfe8">MICHAEL</text>
+
+    <circle cx="292" cy="92" r="10" fill="#a855f7" fill-opacity="0.9" stroke="#e9d5ff" stroke-width="1.2" />
+    <text x="292" y="75" fill="#e9d5ff">WARNER</text>
+
+    <circle cx="318" cy="164" r="10" fill="#00f3ff" fill-opacity="0.9" stroke="#cffafe" stroke-width="1.2" />
+    <text x="318" y="187" fill="#cffafe">ZADE</text>
+
+    <circle cx="282" cy="238" r="10" fill="#3b82f6" fill-opacity="0.9" stroke="#bfdbfe" stroke-width="1.2" />
+    <text x="282" y="261" fill="#bfdbfe">CHRISTIAN</text>
+
+    <circle cx="128" cy="238" r="10" fill="#f59e0b" fill-opacity="0.9" stroke="#fde68a" stroke-width="1.2" />
+    <text x="128" y="261" fill="#fde68a">RONAN</text>
+
+    <circle cx="94" cy="164" r="10" fill="#10b981" fill-opacity="0.9" stroke="#a7f3d0" stroke-width="1.2" />
+    <text x="94" y="187" fill="#a7f3d0">DAMON</text>
+  </g>
+
+  <!-- Right Title & Badges -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+    <rect x="405" y="54" width="388" height="26" rx="13" fill="#0c1b33" stroke="#00f3ff" stroke-opacity="0.45" />
+    <text x="421" y="71" fill="#00f3ff" font-size="11.5" font-weight="700" letter-spacing="1.2">v2.6.0  •  AUTONOMOUS MULTI-AGENT 3D ENGINE</text>
+  </g>
+
+  <text x="405" y="138" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="56" font-weight="800" letter-spacing="2" fill="url(#titleGrad)">XADEN</text>
+  <text x="634" y="138" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="30" font-weight="700" letter-spacing="2" fill="#e2e8f0">// NEURAL CORE</text>
+
+  <text x="405" y="176" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16.5" fill="#94a3b8">
+    DAG-scheduled specialist coordination, procedural WebGL2/WebGPU scaffolding,
+  </text>
+  <text x="405" y="199" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="16.5" fill="#94a3b8">
+    adaptive 5-tier quality scaling, and automated Playwright + TypeScript QA gates.
+  </text>
+
+  <!-- Feature Pills -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700">
+    <rect x="405" y="228" width="154" height="32" rx="6" fill="#0b172c" stroke="#00f3ff" stroke-opacity="0.45" />
+    <text x="482" y="248" fill="#00f3ff" text-anchor="middle">7 SPECIALISTS</text>
+
+    <rect x="571" y="228" width="144" height="32" rx="6" fill="#0b172c" stroke="#a855f7" stroke-opacity="0.45" />
+    <text x="643" y="248" fill="#d8b4fe" text-anchor="middle">13 3D DOMAINS</text>
+
+    <rect x="727" y="228" width="174" height="32" rx="6" fill="#0b172c" stroke="#10b981" stroke-opacity="0.45" />
+    <text x="814" y="248" fill="#6ee7b7" text-anchor="middle">5 ADAPTIVE TIERS</text>
+
+    <rect x="913" y="228" width="184" height="32" rx="6" fill="#0b172c" stroke="#f59e0b" stroke-opacity="0.45" />
+    <text x="1005" y="248" fill="#fde68a" text-anchor="middle">4 MODEL ADAPTERS</text>
+  </g>
+</svg>

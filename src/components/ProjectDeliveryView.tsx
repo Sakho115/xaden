@@ -29,7 +29,11 @@ export const ProjectDeliveryView: React.FC<ProjectDeliveryViewProps> = ({
         <div>
           <div className="subview-title">PROJECT INSPECTOR & DELIVERY GATE</div>
           <div className="subview-subtitle">
-            WORKSPACE: {inspection?.workspacePath ?? run?.targetProjectPath ?? 'Local workspace'}
+            WORKSPACE:{' '}
+            {(inspection?.workspacePath ?? run?.targetProjectPath ?? 'Local workspace').replace(
+              /^\/(?:home|Users)\/[^/]+/,
+              '~'
+            )}
           </div>
         </div>
         {serverConnected && (

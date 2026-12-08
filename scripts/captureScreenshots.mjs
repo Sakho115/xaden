@@ -49,12 +49,12 @@ async function main() {
   const ncUrl = `http://127.0.0.1:${ncPort}`;
 
   try {
-    // Run one real deterministic project so DAG + Delivery + Telemetry are rich
+    // Run one real deterministic project with browser QA so DAG + Delivery + Telemetry are rich
     await srv.orchestrator.startRun({
       prompt: 'Create an interactive solar system with orbital telemetry',
       targetProjectDir: appTmp,
       executionMode: 'deterministic',
-      runBrowserVerification: false,
+      runBrowserVerification: true,
     });
 
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -71,6 +71,11 @@ async function main() {
     await page.getByRole('button', { name: 'DAG GRAPH' }).click();
     await page.waitForTimeout(700);
     await page.screenshot({ path: path.join(OUT_DIR, 'execution-graph.png') });
+
+    // Delivery & Verification Inspector screenshot
+    await page.getByRole('button', { name: 'DELIVERY' }).click();
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: path.join(OUT_DIR, 'delivery-inspector.png') });
 
     // Adaptive 3D Studio screenshot
     await page.getByRole('button', { name: '3D STUDIO' }).click();

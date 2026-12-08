@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 210" width="1200" height="210" role="img" aria-label="XADEN 5-Tier Adaptive Rendering Pipeline">
+  <defs>
+    <linearGradient id="cardBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0b1326" />
+      <stop offset="100%" stop-color="#060b16" />
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="210" rx="12" fill="#040814" stroke="#1e293b" stroke-width="1.5" />
+  <text x="28" y="34" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#38bdf8" letter-spacing="1.2">
+    DEVICE-ADAPTIVE 5-TIER RENDERING PIPELINE (src/core/profiles.ts + src/engine3d/)
+  </text>
+
+  <!-- Ultra -->
+  <g transform="translate(24,52)">
+    <rect width="218" height="136" rx="8" fill="url(#cardBg)" stroke="#00f3ff" stroke-opacity="0.6" />
+    <text x="14" y="26" font-family="ui-monospace, monospace" font-size="13.5" font-weight="700" fill="#00f3ff">1. ULTRA</text>
+    <text x="14" y="48" font-family="ui-monospace, monospace" font-size="10.2" fill="#cbd5e1">DPR: 1.0 - 2.0 | 60 Hz</text>
+    <text x="14" y="66" font-family="ui-monospace, monospace" font-size="10.2" fill="#94a3b8">Shadows: 2048px | AA+Bloom</text>
+    <text x="14" y="84" font-family="ui-monospace, monospace" font-size="10.2" fill="#94a3b8">Particles: 100% | Detail: 100%</text>
+    <rect x="16" y="104" width="186" height="8" rx="4" fill="#0f172a" />
+    <rect x="16" y="104" width="186" height="8" rx="4" fill="#00f3ff" />
+  </g>
+
+  <!-- High -->
+  <g transform="translate(257,52)">
+    <rect width="218" height="136" rx="8" fill="url(#cardBg)" stroke="#38bdf8" stroke-opacity="0.55" />
+    <text x="16" y="26" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="#38bdf8">2. HIGH</text>
+    <text x="16" y="48" font-family="ui-monospace, monospace" font-size="11" fill="#cbd5e1">DPR: 1.0 - 1.5  |  60 Hz</text>
+    <text x="16" y="66" font-family="ui-monospace, monospace" font-size="11" fill="#94a3b8">Shadows: 1024px  |  AA + Bloom</text>
+    <text x="16" y="84" font-family="ui-monospace, monospace" font-size="11" fill="#94a3b8">Particles: 75%   |  Detail: 85%</text>
+    <rect x="16" y="104" width="186" height="8" rx="4" fill="#0f172a" />
+    <rect x="16" y="104" width="150" height="8" rx="4" fill="#38bdf8" />
+  </g>
+
+  <!-- Balanced -->
+  <g transform="translate(490,52)">
+    <rect width="218" height="136" rx="8" fill="url(#cardBg)" stroke="#a855f7" stroke-opacity="0.55" />
+    <text x="16" y="26" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="#c084fc">3. BALANCED</text>
+    <text x="16" y="48" font-family="ui-monospace, monospace" font-size="11" fill="#cbd5e1">DPR: 1.0 - 1.25 |  60 Hz</text>
+    <text x="16" y="66" font-family="ui-monospace, monospace" font-size="11" fill="#94a3b8">Shadows: 512px   |  AA On</text>
+    <text x="16" y="84" font-family="ui-monospace, monospace" font-size="11" fill="#94a3b8">Particles: 50%   |  Detail: 65%</text>
+    <rect x="16" y="104" width="186" height="8" rx="4" fill="#0f172a" />
+    <rect x="16" y="104" width="115" height="8" rx="4" fill="#a855f7" />
+  </g>
+
+  <!-- Performance -->
+  <g transform="translate(723,52)">
+    <rect width="218" height="136" rx="8" fill="url(#cardBg)" stroke="#10b981" stroke-opacity="0.55" />
+    <text x="16" y="26" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="#34d399">4. PERFORMANCE</text>
+    <text x="16" y="48" font-family="ui-monospace, monospace" font-size="11" fill="#cbd5e1">DPR: 0.85 - 1.0 |  30 Hz</text>
+    <text x="16" y="66" font-family="ui-monospace, monospace" font-size="11" fill="#94a3b8">Shadows: Off     |  AA Off</text>
+    <text x="16" y="84" font-family="ui-monospace, monospace" font-size="11" fill="#94a3b8">Particles: 30%   |  Detail: 45%</text>
+    <rect x="16" y="104" width="186" height="8" rx="4" fill="#0f172a" />
+    <rect x="16" y="104" width="76" height="8" rx="4" fill="#10b981" />
+  </g>
+
+  <!-- Low -->
+  <g transform="translate(956,52)">
+    <rect width="218" height="136" rx="8" fill="url(#cardBg)" stroke="#f59e0b" stroke-opacity="0.55" />
+    <text x="16" y="26" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="#fbbf24">5. LOW (ECO)</text>
+    <text x="16" y="48" font-family="ui-monospace, monospace" font-size="11" fill="#cbd5e1">DPR: 0.75 - 1.0 |  24 Hz</text>
+    <text x="16" y="66" font-family="ui-monospace, monospace" font-size="11" fill="#94a3b8">Shadows: Off     |  DemandMode</text>
+    <text x="16" y="84" font-family="ui-monospace, monospace" font-size="11" fill="#94a3b8">Particles: 15%   |  Detail: 25%</text>
+    <rect x="16" y="104" width="186" height="8" rx="4" fill="#0f172a" />
+    <rect x="16" y="104" width="44" height="8" rx="4" fill="#f59e0b" />
+  </g>
+</svg>
