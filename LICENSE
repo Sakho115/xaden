@@ -1,21 +1,52 @@
-MIT License
+# XADEN PROPRIETARY VIEW-ONLY LICENSE
 
-Copyright (c) 2026 XADEN Contributors
+Copyright (c) 2026 XADEN Contributors. All Rights Reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+## 1. Permission to View
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+This repository and its contents are made publicly available solely for viewing, evaluation, educational observation, and reference.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+You may:
+- View the source code through the public repository.
+- Read the documentation.
+- View screenshots, demonstrations, and project materials.
+- Share links to the original repository.
+- Discuss and review the project with appropriate attribution.
+
+## 2. Restrictions
+
+Without prior written permission from the copyright holder, you may not:
+
+- Copy, reproduce, or reuse any portion of the source code.
+- Download, clone, fork, or redistribute the software.
+- Modify, adapt, translate, or create derivative works.
+- Incorporate any portion of the software into another project.
+- Use the software for personal, academic, research, or commercial purposes.
+- Sell, sublicense, publish, or commercially exploit the software.
+- Reproduce proprietary architecture, implementation, or project materials.
+
+## 3. Ownership
+
+All rights, title, and interest in the original Xaden software, source code, architecture, documentation, visual assets, and branding remain with their respective copyright holders.
+
+Public availability does not constitute a transfer of ownership or grant of a software license.
+
+## 4. Third-Party Components
+
+Third-party libraries, dependencies, and assets included in or referenced by this project remain subject to their respective licenses and ownership terms.
+
+This license does not override third-party licenses.
+
+## 5. Commercial and Other Licensing
+
+Requests for authorized use, integration, modification, redistribution, or commercial licensing must be submitted to the copyright holder and approved in writing.
+
+## 6. Disclaimer
+
+The software and materials are provided "AS IS", without warranties of any kind, express or implied, to the maximum extent permitted by applicable law.
+
+## 7. Reservation of Rights
+
+All rights not expressly granted in this license are reserved.
+
+Unauthorized use may constitute copyright infringement or other violations of applicable law.
