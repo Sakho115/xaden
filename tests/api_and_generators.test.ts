@@ -88,6 +88,46 @@ test('HTTP + SSE Control Server exposes health, state, inspect, profile, and cus
     // Reject path escape on inspect API with 403 Forbidden
     const badInspect = await fetch(`${baseUrl}/api/projects/inspect?dir=../../etc`);
     assert.equal(badInspect.status, 403);
+
+    // Verify local CORS whitelist & cross-origin rejection
+    const allowedCors = await fetch(`${baseUrl}/api/health`, {
+      headers: { Origin: 'http://localhost:5173' },
+    });
+    assert.equal(allowedCors.status, 200);
+    assert.equal(allowedCors.headers.get('access-control-allow-origin'), 'http://localhost:5173');
+
+    const deniedCors = await fetch(`${baseUrl}/api/profile`, {
+      method: 'POST',
+      headers: { Origin: 'https://untrusted.example.com', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ profile: 'low' }),
+    });
+    assert.equal(deniedCors.status, 403);
+
+    // Reject invalid profile & orchestrator override attempts
+    const badProfile = await fetch(`${baseUrl}/api/profile`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ profile: 'potato' }),
+    });
+    assert.equal(badProfile.status, 400);
+
+    const badOverride = await fetch(`${baseUrl}/api/plugins/specialists`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: 'xaden', name: 'Fake', title: 'Fake', role: 'Fake', domains: [], tools: [] }),
+    });
+    assert.equal(badOverride.status, 400);
+
+    // Verify /api/demos and /api/benchmarks routes respond cleanly
+    const demosRes = await fetch(`${baseUrl}/api/demos`);
+    assert.equal(demosRes.status, 200);
+    const demosJson = (await demosRes.json()) as { demos: { id: string }[] };
+    assert.ok(demosJson.demos.some((d) => d.id === 'architectural-world'));
+    assert.ok(demosJson.demos.some((d) => d.id === 'spatial-desktop'));
+    assert.ok(demosJson.demos.some((d) => d.id === 'commerce-3d'));
+
+    const benchRes = await fetch(`${baseUrl}/api/benchmarks`);
+    assert.equal(benchRes.status, 200);
   } finally {
     await srv.stop();
   }

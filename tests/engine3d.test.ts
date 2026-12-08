@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import test from 'node:test';
 import { AdaptiveRenderController } from '../src/engine3d/adaptiveController.js';
-import { recommendProfileFromCapabilities } from '../src/core/profiles.js';
+import { RENDER_PROFILES, RENDER_PROFILE_ORDER, recommendProfileFromCapabilities } from '../src/core/profiles.js';
+import { analyzeIntent, selectTechnologyStack } from '../src/core/planner.js';
+import { generateAppBlueprint } from '../src/generators/blueprint.js';
+import { generateProjectFiles } from '../src/generators/scaffold.js';
 import { PerformanceAnalyzer } from '../server/performance.js';
 
 test('Device capability recommender adapts across desktop, mobile, and software GPU', () => {
@@ -83,4 +86,26 @@ test('PerformanceAnalyzer inspects real dist/ chunks and compares baselines', ()
   };
   const cmp = analyzer.compareBaselines(baseline, simulatedAfter);
   assert.equal(cmp.initialJsDeltaBytes, -2048);
+});
+
+test('All 5 render quality profiles and generated adaptive engines scale parameters strictly', () => {
+  for (let i = 0; i < RENDER_PROFILE_ORDER.length - 1; i++) {
+    const higher = RENDER_PROFILES[RENDER_PROFILE_ORDER[i]];
+    const lower = RENDER_PROFILES[RENDER_PROFILE_ORDER[i + 1]];
+    assert.ok(higher.dprRange[1] >= lower.dprRange[1]);
+    assert.ok(higher.geometryDetail > lower.geometryDetail);
+    assert.ok(higher.particleDensity > lower.particleDensity);
+  }
+  assert.equal(RENDER_PROFILES.ultra.shadows, true);
+  assert.equal(RENDER_PROFILES.low.shadows, false);
+  assert.equal(RENDER_PROFILES.low.demandRendering, true);
+
+  const analysis = analyzeIntent('Create an interactive city architecture viz');
+  const bp = generateAppBlueprint(analysis, selectTechnologyStack(analysis));
+  const files = generateProjectFiles(bp);
+  const engineSrc = files.find((f) => f.path === 'src/adaptiveEngine.ts')?.content ?? '';
+  assert.match(engineSrc, /particleScale: 1/);
+  assert.match(engineSrc, /particleScale: 0\.15/);
+  assert.match(engineSrc, /cityRadius: 4/);
+  assert.match(engineSrc, /cityRadius: 2/);
 });
