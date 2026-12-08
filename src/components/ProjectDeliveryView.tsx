@@ -1,11 +1,12 @@
 import React from 'react';
-import { CheckCircle2, XCircle, FolderGit2, Gauge, ShieldCheck, FileCode2 } from 'lucide-react';
-import type { ProjectInspectionData } from '../services/xadenClient';
+import { CheckCircle2, XCircle, FolderGit2, Gauge, ShieldCheck, FileCode2, Cpu } from 'lucide-react';
+import type { AdapterStatusEntry, ProjectInspectionData } from '../services/xadenClient';
 import type { OrchestrationPlanSnapshot } from '../types';
 
 interface ProjectDeliveryViewProps {
   run: OrchestrationPlanSnapshot | null;
   inspection: ProjectInspectionData | null;
+  adapters?: AdapterStatusEntry[];
   serverConnected: boolean;
   onRunVerification: (targetDir?: string) => void;
 }
@@ -13,6 +14,7 @@ interface ProjectDeliveryViewProps {
 export const ProjectDeliveryView: React.FC<ProjectDeliveryViewProps> = ({
   run,
   inspection,
+  adapters,
   serverConnected,
   onRunVerification,
 }) => {
@@ -157,6 +159,30 @@ export const ProjectDeliveryView: React.FC<ProjectDeliveryViewProps> = ({
             {(inspection?.files ?? []).slice(0, 45).map((file) => (
               <div key={file} className="file-tree-item">{file}</div>
             ))}
+          </div>
+        </section>
+
+        {/* Model Adapters & Platform Boundaries Card */}
+        <section className="panel-section">
+          <div className="section-header">
+            <Cpu size={15} className="cyan" />
+            <span className="text-title">MODEL ADAPTERS & BOUNDARIES</span>
+          </div>
+          <div className="kv-list">
+            {(adapters ?? []).map((a) => (
+              <div key={a.id} className="kv-row">
+                <span>{a.label}</span>
+                <span className={a.available ? 'green' : 'amber'}>
+                  {a.available ? 'READY' : 'UNCONFIGURED'}
+                </span>
+              </div>
+            ))}
+            <div className="text-[11px] text-slate-300 mt-1">
+              • Supported runtime engines: Three.js & React Three Fiber (Babylon.js/PlayCanvas registered as descriptors).
+            </div>
+            <div className="text-[11px] text-slate-300">
+              • Headless Chromium/Firefox metrics represent software-rasterized CI telemetry unless run on physical GPU hardware.
+            </div>
           </div>
         </section>
       </div>

@@ -29,7 +29,7 @@ export const NeuralSceneFallback: React.FC<NeuralSceneFallbackProps> = ({ onActi
 
       <div className="flex flex-col items-center gap-1">
         <h2 className="text-cyan text-xl font-bold tracking-widest">XADEN // NEURAL CORE COMMAND CENTER</h2>
-        <span className="text-slate-400 text-xs tracking-wider">6 SPECIALIST AGENT MESH // AUTONOMOUS ORCHESTRATION</span>
+        <span className="text-slate-400 text-xs tracking-wider">XADEN ORCHESTRATOR + 6 SPECIALISTS // AUTONOMOUS DAG</span>
       </div>
 
       <div className="flex items-center gap-2 text-xs text-slate-300 background-black-30 px-4 py-2 border border-slate-700 rounded-md">

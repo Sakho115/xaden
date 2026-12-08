@@ -9,7 +9,7 @@ import { ExecutionGraphView } from './components/ExecutionGraphView';
 import { ProjectDeliveryView } from './components/ProjectDeliveryView';
 import { buildOrchestrationPlan } from './core/planner';
 import { detectDeviceCapabilities } from './engine3d/capabilities';
-import { XadenClient, type ProjectInspectionData } from './services/xadenClient';
+import { XadenClient, type AdapterStatusEntry, type ProjectInspectionData } from './services/xadenClient';
 import {
   SPECIALISTS,
   SPECIALIST_ORDER,
@@ -83,6 +83,7 @@ export function App() {
   const [deviceCaps, setDeviceCaps] = useState<DeviceCapabilities | null>(null);
   const [activeRun, setActiveRun] = useState<OrchestrationPlanSnapshot | null>(null);
   const [inspection, setInspection] = useState<ProjectInspectionData | null>(null);
+  const [adapters, setAdapters] = useState<AdapterStatusEntry[]>([]);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [logs, setLogs] = useState<LogEntry[]>([
     {
@@ -151,6 +152,7 @@ export function App() {
         if (snap.activeRun) setActiveRun(snap.activeRun);
         if (snap.logs.length > 0) setLogs(snap.logs);
         if (snap.projectInspection) setInspection(snap.projectInspection);
+        if (snap.adapters) setAdapters(snap.adapters);
       },
       onLog: (entry) => {
         setLogs((prev) => [entry, ...prev.slice(0, 80)]);
@@ -486,6 +488,16 @@ export function App() {
               onRollbackRun={(id, chk) =>
                 void client.rollbackRun(id, chk).then((r) => setActiveRun(r.run))
               }
+              onCreateCheckpoint={(id) =>
+                void client
+                  .createCheckpoint(id, `ui-${new Date().toISOString().substring(11, 19)}`)
+                  .then(() =>
+                    void client.fetchState().then((s) => s.activeRun && setActiveRun(s.activeRun))
+                  )
+              }
+              onRetryTask={(id, taskId) =>
+                void client.retryTask(id, taskId).then((r) => setActiveRun(r.run))
+              }
               onDecideApproval={(runId, aprId, dec) =>
                 void client.decideApproval(runId, aprId, dec).then((r) => setActiveRun(r.run))
               }
@@ -496,6 +508,7 @@ export function App() {
             <ProjectDeliveryView
               run={activeRun}
               inspection={inspection}
+              adapters={adapters}
               serverConnected={telemetry.serverConnected}
               onRunVerification={() => void handleTriggerFullDiagnostic()}
             />

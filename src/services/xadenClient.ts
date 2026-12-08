@@ -22,9 +22,16 @@ export interface ProjectInspectionData {
   manifest: ProjectManifest | null;
 }
 
+export interface AdapterStatusEntry {
+  id: 'agy-cli' | 'openai-compatible' | 'gemini-rest' | 'deterministic';
+  available: boolean;
+  label: string;
+}
+
 export interface ServerStateSnapshot {
   version: string;
   agyAvailable: boolean;
+  adapters?: AdapterStatusEntry[];
   workspaceRoot: string;
   specialists: SpecialistView[];
   telemetry: LiveTelemetrySnapshot;
@@ -124,6 +131,29 @@ export class XadenClient {
 
   async rollbackRun(runId: string, checkpointId: string): Promise<{ run: OrchestrationPlanSnapshot }> {
     return await this.postJson(`/api/runs/${encodeURIComponent(runId)}/rollback`, { checkpointId });
+  }
+
+  async createCheckpoint(runId: string, label: string): Promise<{ checkpoint: unknown }> {
+    return await this.postJson(`/api/runs/${encodeURIComponent(runId)}/checkpoints`, { label });
+  }
+
+  async retryTask(runId: string, taskId: string): Promise<{ run: OrchestrationPlanSnapshot }> {
+    return await this.postJson(
+      `/api/runs/${encodeURIComponent(runId)}/tasks/${encodeURIComponent(taskId)}/retry`,
+      {}
+    );
+  }
+
+  async listDemos(): Promise<{ demos: Array<ProjectInspectionData & { id: string; relativeDir: string; hasDist: boolean }> }> {
+    const res = await fetch(`${this.baseUrl}/api/demos`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return (await res.json()) as { demos: Array<ProjectInspectionData & { id: string; relativeDir: string; hasDist: boolean }> };
+  }
+
+  async getBenchmarks(): Promise<unknown> {
+    const res = await fetch(`${this.baseUrl}/api/benchmarks`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
   }
 
   async decideApproval(

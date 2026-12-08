@@ -21,6 +21,8 @@ interface ExecutionGraphViewProps {
   onResumeRun: (runId: string) => void;
   onCancelRun: (runId: string) => void;
   onRollbackRun: (runId: string, checkpointId: string) => void;
+  onCreateCheckpoint?: (runId: string) => void;
+  onRetryTask?: (runId: string, taskId: string) => void;
   onDecideApproval: (runId: string, approvalId: string, decision: 'approved' | 'rejected') => void;
 }
 
@@ -42,6 +44,8 @@ export const ExecutionGraphView: React.FC<ExecutionGraphViewProps> = ({
   onResumeRun,
   onCancelRun,
   onRollbackRun,
+  onCreateCheckpoint,
+  onRetryTask,
   onDecideApproval,
 }) => {
   if (!run) {
@@ -91,6 +95,16 @@ export const ExecutionGraphView: React.FC<ExecutionGraphViewProps> = ({
             <button type="button" className="hud-btn" onClick={() => onCancelRun(run.runId)}>
               <Square size={13} />
               <span>CANCEL</span>
+            </button>
+          )}
+          {serverConnected && onCreateCheckpoint && (
+            <button
+              type="button"
+              className="hud-btn"
+              onClick={() => onCreateCheckpoint(run.runId)}
+              title="Snapshot current workspace and DAG run state"
+            >
+              <span>CHECKPOINT</span>
             </button>
           )}
           {serverConnected && latestCheckpoint && (
@@ -175,6 +189,10 @@ export const ExecutionGraphView: React.FC<ExecutionGraphViewProps> = ({
                     <div className="dag-node-title">{task.title}</div>
                     <div className="dag-node-meta">
                       <span>{task.executionEngine ?? 'pending'}</span>
+                      <span>{task.workKind ?? 'impl'}</span>
+                      {task.advisoryOnly !== undefined && (
+                        <span>{task.advisoryOnly ? 'ADVISORY' : 'WRITTEN'}</span>
+                      )}
                       {task.durationMs !== undefined && <span>{task.durationMs}ms</span>}
                       {task.tokensUsed ? <span>{task.tokensUsed} tok</span> : null}
                     </div>
@@ -184,6 +202,18 @@ export const ExecutionGraphView: React.FC<ExecutionGraphViewProps> = ({
                       </div>
                     )}
                     {task.error && <div className="dag-node-err">{task.error}</div>}
+                    {serverConnected &&
+                      onRetryTask &&
+                      (task.status === 'failed' || task.status === 'blocked') && (
+                        <button
+                          type="button"
+                          className="hud-btn mt-2"
+                          onClick={() => onRetryTask(run.runId, task.id)}
+                        >
+                          <RotateCcw size={11} />
+                          <span>RETRY TASK</span>
+                        </button>
+                      )}
                   </div>
                 );
               })}

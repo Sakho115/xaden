@@ -43,6 +43,11 @@ export const CommandBar: React.FC<CommandBarProps> = ({
       prompt: 'Build a 3D game environment with keyboard player movement, collision detection, collectibles, and live score.',
     },
     {
+      label: 'Spatial OS Desktop',
+      target: 'michael',
+      prompt: 'Create an interactive operating-system-inspired desktop with draggable spatial windows, interactive terminal, notes, and 3D workspace.',
+    },
+    {
       label: 'Digital Twin',
       target: 'damon',
       prompt: 'Build a fully interactive digital twin dashboard with 3D sensor nodes, real-time telemetry, and low-end adaptive mode.',
@@ -109,6 +114,8 @@ export const CommandBar: React.FC<CommandBarProps> = ({
         >
           <option value="auto">MODE: AUTO</option>
           <option value="agy">MODE: AGY CLI</option>
+          <option value="openai-compatible">MODE: OPENAI API</option>
+          <option value="gemini-rest">MODE: GEMINI REST</option>
           <option value="deterministic">MODE: DETERMINISTIC</option>
         </select>
 

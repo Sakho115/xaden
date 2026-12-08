@@ -12,7 +12,7 @@ Commands:
   status                    Show framework, specialists, and persisted runs
   doctor                    Check Node, tsc, vite, playwright, and agy CLI availability
   server [--port 4242]      Start the Neural Core Control HTTP + SSE server
-  run <prompt> [--mode auto|agy|deterministic] [--dir <path>] [--browser]
+  run <prompt> [--mode auto|agy|openai-compatible|gemini-rest|deterministic] [--dir <path>] [--browser]
                             Execute a multi-agent DAG run
   resume <runId> [--browser]
                             Resume an interrupted or paused run from persisted state
@@ -72,6 +72,7 @@ async function main(): Promise<void> {
     console.log(JSON.stringify({
       node: process.version,
       agyCliAvailable: snap.agyAvailable,
+      adapters: snap.adapters,
       playwrightAvailable: hasPlaywright,
       specialistsLoaded: snap.specialists.length,
       pluginsLoaded: snap.plugins.plugins.length,
