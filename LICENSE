@@ -1,52 +1,25 @@
 # XADEN PROPRIETARY VIEW-ONLY LICENSE
 
-Copyright (c) 2026 XADEN Contributors. All Rights Reserved.
+Copyright (c) 2026 Sakho115. All rights reserved.
 
-## 1. Permission to View
+## View-only access
 
-This repository and its contents are made publicly available solely for viewing, evaluation, educational observation, and reference.
+This repository is public so visitors may view the Xaden source code, documentation, screenshots, and demos through the repository. Public visibility and view access do not grant permission to copy, reuse, modify, distribute, publish, or commercially exploit the Xaden materials.
 
-You may:
-- View the source code through the public repository.
-- Read the documentation.
-- View screenshots, demonstrations, and project materials.
-- Share links to the original repository.
-- Discuss and review the project with appropriate attribution.
+## Restrictions
 
-## 2. Restrictions
+Except where required by applicable law or expressly authorized in writing by Sakho115, you may not copy, reproduce, download for reuse, fork, redistribute, publish, modify, adapt, create derivative works from, incorporate into another work, sublicense, sell, or otherwise exploit any original Xaden material, including source code, architecture, documentation, screenshots, demos, visual assets, and branding. Commercial use and exploitation are prohibited without prior written authorization.
 
-Without prior written permission from the copyright holder, you may not:
+No license or other rights are granted by implication, estoppel, repository access, or public availability. All rights in original Xaden materials are reserved by Sakho115, subject to third-party rights and applicable law.
 
-- Copy, reproduce, or reuse any portion of the source code.
-- Download, clone, fork, or redistribute the software.
-- Modify, adapt, translate, or create derivative works.
-- Incorporate any portion of the software into another project.
-- Use the software for personal, academic, research, or commercial purposes.
-- Sell, sublicense, publish, or commercially exploit the software.
-- Reproduce proprietary architecture, implementation, or project materials.
+## Third-party materials
 
-## 3. Ownership
+Third-party software, libraries, dependencies, assets, names, and other materials remain owned by their respective rights holders and are governed by their own applicable licenses and terms. Nothing in this notice alters or supersedes those rights or licenses. No ownership of third-party materials is claimed.
 
-All rights, title, and interest in the original Xaden software, source code, architecture, documentation, visual assets, and branding remain with their respective copyright holders.
+## Requests for authorization
 
-Public availability does not constitute a transfer of ownership or grant of a software license.
+Requests for written authorization or a separate commercial license may be directed to Sakho115 through the contact methods available on GitHub. No authorization is granted unless documented in writing by Sakho115.
 
-## 4. Third-Party Components
+## Disclaimer
 
-Third-party libraries, dependencies, and assets included in or referenced by this project remain subject to their respective licenses and ownership terms.
-
-This license does not override third-party licenses.
-
-## 5. Commercial and Other Licensing
-
-Requests for authorized use, integration, modification, redistribution, or commercial licensing must be submitted to the copyright holder and approved in writing.
-
-## 6. Disclaimer
-
-The software and materials are provided "AS IS", without warranties of any kind, express or implied, to the maximum extent permitted by applicable law.
-
-## 7. Reservation of Rights
-
-All rights not expressly granted in this license are reserved.
-
-Unauthorized use may constitute copyright infringement or other violations of applicable law.
+The materials are provided "AS IS", without warranties of any kind, express or implied, to the maximum extent permitted by applicable law.
