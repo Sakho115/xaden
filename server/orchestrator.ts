@@ -3,10 +3,17 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { DagEngine } from '../src/core/dag.js';
-import { buildOrchestrationPlan } from '../src/core/planner.js';
+import { buildOrchestrationPlan, compileSpecialistPrompt } from '../src/core/planner.js';
 import { PluginRegistry } from '../src/core/plugins.js';
 import { redactSecrets, validateCommandPolicy } from '../src/core/security.js';
-import { attachAgentMarkdownPaths, AgyCliExecutionAdapter } from './adapters.js';
+import {
+  attachAgentMarkdownPaths,
+  AgyCliExecutionAdapter,
+  ModelAdapterRegistry,
+  type ExecutionAdapter,
+  type GeminiRestAdapterOptions,
+  type OpenAICompatibleAdapterOptions,
+} from './adapters.js';
 import { PerformanceAnalyzer } from './performance.js';
 import { PersistenceStore } from './persistence.js';
 import { VerificationRunner } from './verifier.js';
@@ -66,6 +73,7 @@ export class XadenOrchestrator extends EventEmitter {
   readonly plugins: PluginRegistry;
   readonly persistence: PersistenceStore;
   readonly rootWorkspace: WorkspaceController;
+  readonly adapters: ModelAdapterRegistry;
   readonly agyAdapter: AgyCliExecutionAdapter;
   readonly verifier: VerificationRunner;
   readonly performance: PerformanceAnalyzer;
@@ -80,6 +88,8 @@ export class XadenOrchestrator extends EventEmitter {
     workspaceRoot: string;
     stateDirName?: string;
     agyEffort?: 'low' | 'medium' | 'high';
+    openai?: OpenAICompatibleAdapterOptions;
+    gemini?: GeminiRestAdapterOptions;
     customRepairHandler?: RepairHandler;
   }) {
     super();
@@ -87,7 +97,12 @@ export class XadenOrchestrator extends EventEmitter {
     this.plugins = new PluginRegistry();
     this.persistence = new PersistenceStore(this.workspaceRoot, options.stateDirName);
     this.rootWorkspace = new WorkspaceController(this.workspaceRoot);
-    this.agyAdapter = new AgyCliExecutionAdapter({ effort: options.agyEffort ?? 'low' });
+    this.adapters = new ModelAdapterRegistry({
+      agyEffort: options.agyEffort ?? 'low',
+      openai: options.openai,
+      gemini: options.gemini,
+    });
+    this.agyAdapter = this.adapters.agy;
     this.verifier = new VerificationRunner();
     this.performance = new PerformanceAnalyzer();
     this.customRepairHandler = options.customRepairHandler;
@@ -178,7 +193,8 @@ export class XadenOrchestrator extends EventEmitter {
     return {
       timestamp: new Date().toISOString(),
       serverConnected: true,
-      executionMode: latestRun?.executionMode ?? (this.agyAdapter.isAvailable() ? 'auto' : 'deterministic'),
+      executionMode:
+        latestRun?.executionMode ?? (this.adapters.resolve('auto') ? 'auto' : 'deterministic'),
       hostCpuLoadAvg1m: { value: load1m, status: 'measured', source: 'os.loadavg()[0]' },
       hostMemUsedMb: { value: usedMemMb, status: 'measured', source: 'os.totalmem - os.freemem' },
       hostMemTotalMb: { value: totalMemMb, status: 'measured', source: 'os.totalmem()' },
@@ -225,6 +241,7 @@ export class XadenOrchestrator extends EventEmitter {
     return {
       version: state.version,
       agyAvailable: this.agyAdapter.isAvailable(),
+      adapters: this.adapters.listStatus(),
       workspaceRoot: this.workspaceRoot,
       specialists: this.getSpecialists(),
       telemetry: this.getTelemetry(),
@@ -349,8 +366,40 @@ export class XadenOrchestrator extends EventEmitter {
     this.log('ORCHESTRATOR', `Resuming run ${runId} from persisted state`, 'info', { runId });
     return await this.executeRun(runId, {
       runBrowserVerification: options.runBrowserVerification ?? false,
-      timeoutMs: options.timeoutMs ?? 45_000,
+      timeoutMs: options.timeoutMs ?? 90_000,
     });
+  }
+
+  async retryTask(
+    runId: string,
+    taskId: string,
+    options: { runBrowserVerification?: boolean; timeoutMs?: number } = {}
+  ): Promise<OrchestrationPlanSnapshot> {
+    const run = this.persistence.getRun(runId);
+    if (!run) throw new Error(`Unknown runId: ${runId}`);
+    const task = run.tasks.find((t) => t.id === taskId);
+    if (!task) throw new Error(`Unknown taskId: ${taskId}`);
+
+    task.status = 'queued';
+    task.error = undefined;
+    task.maxAttempts = Math.max(task.maxAttempts, task.attempts + 1);
+    for (const candidate of run.tasks) {
+      if (candidate.status === 'blocked' && candidate.dependsOn.includes(taskId)) {
+        candidate.status = 'pending';
+        candidate.error = undefined;
+      }
+    }
+    run.status = 'running';
+    run.error = undefined;
+    run.completedAt = undefined;
+    run.updatedAt = new Date().toISOString();
+    this.persistence.saveRun(run);
+    this.log('ORCHESTRATOR', `Retrying task "${task.title}" (${task.id}) in run ${runId}`, 'warning', {
+      runId,
+      taskId,
+    });
+    this.emitEvent('run-updated', run);
+    return await this.resumeRun(runId, options);
   }
 
   pauseRun(runId: string): OrchestrationPlanSnapshot {
@@ -570,7 +619,7 @@ export class XadenOrchestrator extends EventEmitter {
             try {
               await this.runSingleTask(run, task, targetWs, {
                 runBrowserVerification: options.runBrowserVerification ?? false,
-                timeoutMs: options.timeoutMs ?? 45_000,
+                timeoutMs: options.timeoutMs ?? 90_000,
                 signal: abortController.signal,
               });
             } finally {
@@ -643,7 +692,8 @@ export class XadenOrchestrator extends EventEmitter {
     this.emitEvent('task-updated', { runId: run.runId, task });
 
     let success = false;
-    let engine: 'agy-cli' | 'deterministic' = 'deterministic';
+    let engine: 'agy-cli' | 'openai-compatible' | 'gemini-rest' | 'deterministic' = 'deterministic';
+    let advisoryOnly = false;
     let tokensUsed = 0;
     let findings: string[] = [];
     let changes: string[] = [];
@@ -652,13 +702,25 @@ export class XadenOrchestrator extends EventEmitter {
     let unresolvedIssues: string[] = [];
     let summary = '';
 
-    const shouldUseAgy =
-      (run.executionMode === 'agy' || (run.executionMode === 'auto' && this.agyAdapter.isAvailable())) &&
-      task.id !== 'task-verify-gate';
+    const upstream = run.handoffs.filter((h) => task.dependsOn.includes(h.taskId));
+    task.promptPacket = compileSpecialistPrompt({
+      task,
+      analysis: run.analysis,
+      techStack: run.techStack,
+      targetProjectPath: run.targetProjectPath,
+      upstreamSummaries: upstream.map((h) => `[${h.fromAgent}] ${h.findings.join('; ')}`),
+      upstreamHandoffs: upstream,
+    });
 
-    if (shouldUseAgy) {
-      const upstream = run.handoffs.filter((h) => task.dependsOn.includes(h.taskId));
-      const agyRes = await this.agyAdapter.execute({
+    const adapter: ExecutionAdapter | null =
+      task.id === 'task-verify-gate' ? null : this.adapters.resolve(run.executionMode);
+    const explicitMode =
+      run.executionMode === 'agy' ||
+      run.executionMode === 'openai-compatible' ||
+      run.executionMode === 'gemini-rest';
+
+    if (adapter && (adapter.isAvailable() || explicitMode)) {
+      const adapterRes = await adapter.execute({
         runId: run.runId,
         task,
         analysis: run.analysis,
@@ -668,15 +730,35 @@ export class XadenOrchestrator extends EventEmitter {
         timeoutMs: options.timeoutMs,
         signal: options.signal,
       });
-      engine = agyRes.engine;
-      tokensUsed = agyRes.tokensUsed;
-      findings = agyRes.findings;
-      changes = agyRes.changes;
-      verification = agyRes.verification;
-      errors = agyRes.errors;
-      unresolvedIssues = agyRes.unresolvedIssues;
-      summary = agyRes.summary;
-      success = agyRes.success;
+      engine = adapterRes.engine;
+      advisoryOnly = Boolean(adapterRes.advisoryOnly);
+      tokensUsed = adapterRes.tokensUsed;
+      findings = adapterRes.findings;
+      changes = adapterRes.changes;
+      verification = adapterRes.verification;
+      errors = adapterRes.errors;
+      unresolvedIssues = adapterRes.unresolvedIssues;
+      summary = adapterRes.summary;
+      success = adapterRes.success;
+
+      if (success && adapterRes.proposedFiles && adapterRes.proposedFiles.length > 0) {
+        const applied: string[] = [];
+        for (const pf of adapterRes.proposedFiles) {
+          const inScope =
+            task.filesScope.length === 0 ||
+            task.filesScope.some((scope) => pf.path === scope || pf.path.startsWith(scope));
+          if (!inScope) {
+            unresolvedIssues.push(`Skipped out-of-scope proposal: ${pf.path}`);
+            continue;
+          }
+          const written = targetWs.writeTextAtomic(pf.path, pf.content, task.id);
+          applied.push(written.relativePath);
+        }
+        if (applied.length > 0) {
+          changes = [...new Set([...changes, ...applied])];
+          advisoryOnly = false;
+        }
+      }
     }
 
     // Materialize deterministic engineering operations for implementation / integration / verify / docs tasks
@@ -697,6 +779,7 @@ export class XadenOrchestrator extends EventEmitter {
         `Generated ${written.length} buildable files for ${blueprint.domain} using ${blueprint.techStack.renderingEngine}`,
       ];
       summary = summary || `Materialized ${written.length} files in ${run.targetProjectPath}`;
+      advisoryOnly = false;
       success = true;
     } else if (task.id === 'task-verify-gate') {
       const report = await this.runVerificationWithRecovery(
@@ -722,6 +805,7 @@ export class XadenOrchestrator extends EventEmitter {
       this.emitEvent('verification', report);
 
       success = report.passed;
+      advisoryOnly = false;
       verification = report.checks.map(
         (c) => `${c.passed ? 'PASS' : 'FAIL'}: ${c.name} (${c.durationMs}ms)`
       );
@@ -731,13 +815,14 @@ export class XadenOrchestrator extends EventEmitter {
         ? `Verification gate passed (${report.checks.length} checks, ${report.recoveryAttempts} recovery attempts)`
         : `Verification gate failed: ${report.unresolvedFailures.join('; ')}`;
       engine = 'deterministic';
-    } else if (!shouldUseAgy) {
+    } else if (!adapter || (!adapter.isAvailable() && run.executionMode === 'auto')) {
       // Pure deterministic planning / architecture / UX / perf / docs step
       const det = this.executeDeterministicSpecialistStep(run, task, targetWs);
       findings = det.findings;
       changes = det.changes;
       verification = det.verification;
       summary = det.summary;
+      advisoryOnly = det.changes.length === 0;
       success = true;
       engine = 'deterministic';
     }
@@ -746,6 +831,7 @@ export class XadenOrchestrator extends EventEmitter {
     task.durationMs = durationMs;
     task.tokensUsed = tokensUsed;
     task.executionEngine = engine;
+    task.advisoryOnly = advisoryOnly;
     task.completedAt = new Date().toISOString();
     task.outputSummary = summary;
     task.artifacts = changes;
@@ -949,9 +1035,11 @@ export class XadenOrchestrator extends EventEmitter {
       }
     }
 
-    // 2. If agy CLI is available, ask specialist for structured diagnostic advice (without blind mutations)
-    if (this.agyAdapter.isAvailable() && run.executionMode !== 'deterministic') {
-      const diag = await this.agyAdapter.execute({
+    // 2. If a model adapter is available, ask specialist for structured diagnostic advice (without blind mutations)
+    const diagAdapter =
+      run.executionMode === 'deterministic' ? null : this.adapters.resolve(run.executionMode);
+    if (diagAdapter && diagAdapter.isAvailable()) {
+      const diag = await diagAdapter.execute({
         runId: run.runId,
         task: {
           id: 'task-recovery-diag',
@@ -1046,6 +1134,37 @@ export class XadenOrchestrator extends EventEmitter {
       files,
       manifest,
     };
+  }
+
+  listDemos() {
+    const demosDir = path.join(this.workspaceRoot, 'demos');
+    if (!fs.existsSync(demosDir)) return [];
+    const entries = fs.readdirSync(demosDir, { withFileTypes: true });
+    return entries
+      .filter((e) => e.isDirectory())
+      .map((e) => {
+        const dirPath = path.join(demosDir, e.name);
+        const inspected = this.inspectProject(dirPath);
+        const hasDist = fs.existsSync(path.join(dirPath, 'dist', 'index.html'));
+        return {
+          id: e.name,
+          relativeDir: `demos/${e.name}`,
+          hasDist,
+          ...inspected,
+        };
+      });
+  }
+
+  getBenchmarksReport(): unknown {
+    const benchPath = path.join(this.workspaceRoot, 'BENCHMARKS.json');
+    if (!fs.existsSync(benchPath)) {
+      return { available: false, reason: 'Run `npm run benchmark` to generate BENCHMARKS.json' };
+    }
+    try {
+      return { available: true, ...JSON.parse(fs.readFileSync(benchPath, 'utf8')) };
+    } catch {
+      return { available: false, reason: 'Failed to parse BENCHMARKS.json' };
+    }
   }
 
   validateSafeCommand(command: string, allowExternal = false) {

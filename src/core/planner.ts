@@ -5,6 +5,7 @@ import type {
   OrchestrationPlanSnapshot,
   ProjectManifest,
   RiskLevel,
+  StructuredHandoff,
   TaskNode,
   TechnologyStackDecision,
   ExecutionMode,
@@ -230,16 +231,24 @@ export function compileSpecialistPrompt(params: {
   techStack: TechnologyStackDecision;
   targetProjectPath: string;
   upstreamSummaries: string[];
+  upstreamHandoffs?: StructuredHandoff[];
 }): string {
   const spec = BUILTIN_SPECIALISTS[params.task.assignedAgent];
   const lines: string[] = [
     `OBJECTIVE: ${params.task.objective}`,
     `SPECIALIST: ${spec?.name ?? params.task.assignedAgent} (${spec?.title ?? 'Specialist'})`,
+    `WORK_KIND: ${params.task.workKind ?? 'implementation'}`,
     `DOMAIN: ${params.analysis.domain} | COMPLEXITY: ${params.analysis.complexity}`,
     `TARGET_WORKSPACE: ${params.targetProjectPath}`,
     `TECH_STACK: engine=${params.techStack.renderingEngine}, backend=${params.techStack.backendTechnology}, physics=${params.techStack.physicsEngine}`,
   ];
 
+  if (spec?.inputRequirements && spec.inputRequirements.length > 0) {
+    lines.push(`INPUT_REQUIREMENTS: ${spec.inputRequirements.join(' | ')}`);
+  }
+  if (spec?.outputContract) {
+    lines.push(`OUTPUT_CONTRACT: ${spec.outputContract}`);
+  }
   if (params.task.filesScope.length > 0) {
     lines.push(`FILES_INVOLVED: ${params.task.filesScope.join(', ')}`);
   }
@@ -249,7 +258,14 @@ export function compileSpecialistPrompt(params: {
   if (params.task.acceptanceCriteria.length > 0) {
     lines.push(`ACCEPTANCE: ${params.task.acceptanceCriteria.join(' | ')}`);
   }
-  if (params.upstreamSummaries.length > 0) {
+  if (params.upstreamHandoffs && params.upstreamHandoffs.length > 0) {
+    const handoffLines = params.upstreamHandoffs.slice(-4).map((h) => {
+      const f = h.findings.slice(0, 2).join('; ');
+      const c = h.changes.slice(0, 2).join('; ');
+      return `[${h.fromAgent}:${h.status}] findings=${f || 'none'} | changes=${c || 'none'}`;
+    });
+    lines.push(`UPSTREAM_HANDOFFS: ${handoffLines.join(' || ')}`);
+  } else if (params.upstreamSummaries.length > 0) {
     lines.push(`UPSTREAM_CONTEXT: ${params.upstreamSummaries.slice(0, 4).join(' || ')}`);
   }
   lines.push(
@@ -308,6 +324,7 @@ export function buildOrchestrationPlan(options: PlanBuildOptions): Orchestration
       id: researchId,
       title: 'Tech Stack & Compatibility Audit',
       objective: `Verify exact library compatibility, minimal dependencies (${techStack.minimalDependencies.join(', ')}), and API specs for ${analysis.domain}.`,
+      workKind: 'advisory',
       assignedAgent: 'christian',
       dependsOn: [],
       status: 'pending',
@@ -328,6 +345,7 @@ export function buildOrchestrationPlan(options: PlanBuildOptions): Orchestration
     id: zadeTaskId,
     title: '3D Scene & Procedural Engine Setup',
     objective: `Design and construct the interactive 3D architecture for "${analysis.title}" using ${techStack.renderingEngine} (${techStack.renderingBackend}) with procedural fallbacks and deterministic resource disposal.`,
+    workKind: 'implementation',
     assignedAgent: 'zade',
     dependsOn: researchId ? [researchId] : [],
     status: 'pending',
@@ -350,6 +368,7 @@ export function buildOrchestrationPlan(options: PlanBuildOptions): Orchestration
       id: michaelTaskId,
       title: 'UI/UX & Responsive Controls Spec',
       objective: `Design clear visual hierarchy, responsive desktop/mobile HUD controls, and accessible UI-to-3D interactions for ${analysis.domain}.`,
+      workKind: 'implementation',
       assignedAgent: 'michael',
       dependsOn: researchId ? [researchId] : [],
       status: 'pending',
@@ -372,6 +391,7 @@ export function buildOrchestrationPlan(options: PlanBuildOptions): Orchestration
       id: damonTaskId,
       title: 'Device-Adaptive Profiles & Budget',
       objective: `Configure 5-tier rendering quality profiles (ultra..low), dynamic DPR, culling, and bundle splitting for ${analysis.domain}.`,
+      workKind: 'implementation',
       assignedAgent: 'damon',
       dependsOn: [],
       status: 'pending',
@@ -395,6 +415,7 @@ export function buildOrchestrationPlan(options: PlanBuildOptions): Orchestration
     objective: needsAppEngineering
       ? `Build functioning React/TypeScript state, interactive application features (${analysis.features.join(', ')}), ${techStack.backendTechnology !== 'none' ? `plus ${techStack.backendTechnology} backend API/persistence,` : ''} and integrate 3D/UX/performance modules.`
       : 'Integrate 3D scene engine, adaptive profiles, and UI state into a cohesive buildable application.',
+    workKind: 'integration',
     assignedAgent: 'warner',
     dependsOn: [...implTaskIds],
     status: 'pending',
@@ -415,6 +436,7 @@ export function buildOrchestrationPlan(options: PlanBuildOptions): Orchestration
     id: verifyTaskId,
     title: 'Build, TypeScript & Browser QA Gate',
     objective: `Run TypeScript checks, production Vite build, bundle audit, and Playwright browser/3D/responsive verification on ${options.targetProjectPath}.`,
+    workKind: 'verification',
     assignedAgent: 'ronan',
     dependsOn: [warnerTaskId],
     status: 'pending',
@@ -434,6 +456,7 @@ export function buildOrchestrationPlan(options: PlanBuildOptions): Orchestration
       id: 'task-handover-docs',
       title: 'Architecture & Handover Docs',
       objective: 'Generate concise architecture map, technology rationale, verification evidence summary, and known limitations.',
+      workKind: 'implementation',
       assignedAgent: 'christian',
       dependsOn: [verifyTaskId],
       status: 'pending',

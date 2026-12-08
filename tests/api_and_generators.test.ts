@@ -85,9 +85,9 @@ test('HTTP + SSE Control Server exposes health, state, inspect, profile, and cus
     });
     assert.equal(pluginRes.status, 201);
 
-    // Reject path escape on inspect API
+    // Reject path escape on inspect API with 403 Forbidden
     const badInspect = await fetch(`${baseUrl}/api/projects/inspect?dir=../../etc`);
-    assert.equal(badInspect.status, 400);
+    assert.equal(badInspect.status, 403);
   } finally {
     await srv.stop();
   }

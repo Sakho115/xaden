@@ -27,7 +27,19 @@ export type TaskStatus =
   | 'cancelled'
   | 'awaiting_approval';
 
-export type ExecutionMode = 'auto' | 'agy' | 'deterministic';
+export type ExecutionMode =
+  | 'auto'
+  | 'agy'
+  | 'openai-compatible'
+  | 'gemini-rest'
+  | 'deterministic';
+
+export type TaskWorkKind =
+  | 'planning'
+  | 'advisory'
+  | 'implementation'
+  | 'integration'
+  | 'verification';
 
 export type RenderProfileId =
   | 'ultra'
@@ -81,6 +93,15 @@ export interface SpecialistDefinition {
   costTier: 'low' | 'medium' | 'high';
   maxConcurrentTasks: number;
   agentMarkdownPath?: string;
+  inputRequirements?: string[];
+  outputContract?: string;
+  executionLimits?: {
+    maxDurationMs: number;
+    maxRetries: number;
+    maxFilesPerTask: number;
+  };
+  errorHandlingPolicy?: string;
+  verificationRequirements?: string[];
 }
 
 export interface SpecialistRuntimeStats {
@@ -124,6 +145,7 @@ export interface TaskNode {
   id: string;
   title: string;
   objective: string;
+  workKind?: TaskWorkKind;
   assignedAgent: SpecialistId;
   dependsOn: string[];
   status: TaskStatus;
@@ -141,7 +163,8 @@ export interface TaskNode {
   completedAt?: string;
   durationMs?: number;
   tokensUsed?: number;
-  executionEngine?: 'agy-cli' | 'deterministic' | 'subagent';
+  executionEngine?: 'agy-cli' | 'openai-compatible' | 'gemini-rest' | 'deterministic' | 'subagent';
+  advisoryOnly?: boolean;
   outputSummary?: string;
   artifacts?: string[];
   error?: string;
