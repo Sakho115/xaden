@@ -89,7 +89,18 @@ export const SpecialistInspector: React.FC<SpecialistInspectorProps> = ({
           </div>
         </div>
         <p className="spec-role">{specialist.role}</p>
-        <div className="flex justify-between text-[10px] font-mono text-slate-300 pt-1">
+        <div
+          className="font-mono"
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '8px',
+            fontSize: '10px',
+            marginTop: '6px',
+            color: '#cbd5e1',
+          }}
+        >
           <span>ACTIVE: {specialist.stats.activeTasks}</span>
           <span>DONE: {specialist.stats.completedTasks}</span>
           <span>FAILED: {specialist.stats.failedTasks}</span>
@@ -112,8 +123,11 @@ export const SpecialistInspector: React.FC<SpecialistInspectorProps> = ({
           ))}
         </div>
         {specialist.agentMarkdownPath && (
-          <div className="text-[10px] font-mono text-slate-400 break-all">
-            DEF: {specialist.agentMarkdownPath}
+          <div
+            className="font-mono"
+            style={{ fontSize: '10px', color: '#94a3b8', wordBreak: 'break-word', marginTop: '4px' }}
+          >
+            DEF: {specialist.agentMarkdownPath.replace(/^\/(?:home|Users)\/[^/]+/, '~')}
           </div>
         )}
       </div>

@@ -502,8 +502,19 @@ const SpecialistNode = React.memo(({
           />
         </mesh>
 
-        <Html position={[0, 0.58, 0]} center distanceFactor={8} style={{ pointerEvents: 'none' }}>
-          <div className="font-mono text-center pointer-events-none select-none flex flex-col items-center" style={{ whiteSpace: 'nowrap' }}>
+        <Html position={[0, -0.56, 0]} center distanceFactor={8} style={{ pointerEvents: 'none' }}>
+          <div
+            className="font-mono"
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              textAlign: 'center',
+              whiteSpace: 'nowrap',
+              pointerEvents: 'none',
+              userSelect: 'none',
+            }}
+          >
             <span
               className="font-bold text-xs"
               style={{
@@ -513,7 +524,7 @@ const SpecialistNode = React.memo(({
             >
               {specialist.name}
             </span>
-            <span className="text-slate-400 text-[10px]">
+            <span style={{ color: '#94a3b8', fontSize: '10px', marginTop: '1px' }}>
               {specialist.title}
             </span>
           </div>
@@ -656,7 +667,7 @@ export const NeuralScene: React.FC<NeuralSceneProps> = React.memo(({
     >
       <Canvas
         key={canvasMountKey}
-        camera={{ position: [0, 0, 7.5], fov: 50 }}
+        camera={{ position: [0, 0.35, 8.6], fov: 48 }}
         dpr={effectiveDpr}
         frameloop={isVisible ? 'always' : 'never'}
         gl={{
