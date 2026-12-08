@@ -29,8 +29,13 @@ export default defineConfig({
             },
             {
               name: 'three-core',
-              test: /node_modules\/three\//,
-              priority: 28,
+              test: /node_modules\/three\/build\//,
+              priority: 29,
+            },
+            {
+              name: 'three-loaders',
+              test: /node_modules\/three\/examples\/jsm\/loaders\//,
+              priority: 27,
             },
             {
               name: 'r3f-drei',
