@@ -1,0 +1,158 @@
+:root {
+  color-scheme: dark;
+  --bg: #050814;
+  --panel: rgba(12, 18, 34, 0.92);
+  --border: rgba(56, 189, 248, 0.28);
+  --accent: #00f3ff;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+}
+.layout {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100vh;
+}
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+.brand { font-weight: 700; letter-spacing: 0.06em; color: var(--accent); font-size: 0.95rem; }
+.metrics { display: flex; flex-wrap: wrap; gap: 10px; font-family: ui-monospace, monospace; font-size: 0.78rem; color: var(--muted); }
+.workspace {
+  display: grid;
+  grid-template-columns: 1fr 350px;
+  min-height: 0;
+}
+.viewport-stage { position: relative; min-height: 360px; overflow: hidden; background: #030612; }
+.viewport { position: absolute; inset: 0; }
+.sidebar {
+  background: var(--panel);
+  border-left: 1px solid var(--border);
+  padding: 14px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.card {
+  background: rgba(15, 23, 42, 0.76);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.card h3 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
+.btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
+button, select, input, textarea {
+  font: inherit;
+  font-size: 0.82rem;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(2, 6, 23, 0.75);
+  color: var(--text);
+  padding: 6px 10px;
+}
+button { cursor: pointer; }
+button.active, button.primary { border-color: var(--accent); color: var(--accent); background: rgba(0, 243, 255, 0.14); }
+.list-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  font-size: 0.8rem;
+}
+.os-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  padding: 12px;
+}
+.os-window {
+  position: absolute;
+  width: 340px;
+  max-width: calc(100% - 24px);
+  background: rgba(9, 14, 28, 0.88);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  pointer-events: auto;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.os-window.maximized {
+  left: 14px !important;
+  top: 14px !important;
+  width: calc(100% - 28px);
+  height: calc(100% - 70px);
+}
+.os-window-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  background: rgba(15, 23, 42, 0.92);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.24);
+  cursor: move;
+  user-select: none;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+.os-window-actions { display: flex; gap: 4px; }
+.os-window-actions button { padding: 2px 7px; font-size: 0.72rem; }
+.os-window-body { padding: 10px; font-size: 0.8rem; display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; }
+.os-terminal-log {
+  font-family: ui-monospace, monospace;
+  font-size: 0.74rem;
+  background: rgba(2, 6, 23, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 6px;
+  padding: 8px;
+  min-height: 105px;
+  max-height: 135px;
+  overflow-y: auto;
+  color: #cbd5e1;
+}
+.os-dock {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  padding: 6px 10px;
+  background: rgba(9, 14, 28, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 999px;
+  pointer-events: auto;
+  z-index: 40;
+}
+@media (max-width: 900px) {
+  .layout { height: auto; min-height: 100vh; }
+  .workspace { grid-template-columns: 1fr; }
+  .viewport-stage { min-height: 58vh; }
+  .sidebar { border-left: none; border-top: 1px solid var(--border); }
+  .os-layer { position: static; pointer-events: auto; display: flex; flex-direction: column; gap: 10px; margin-top: 58vh; }
+  .os-window { position: static !important; width: 100%; }
+  .os-dock { position: static; transform: none; justify-content: center; flex-wrap: wrap; border-radius: 10px; }
+}

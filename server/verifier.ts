@@ -198,10 +198,17 @@ export class VerificationRunner {
   ): Promise<VerificationCheckResult[]> {
     const port = await findFreePort();
     const url = `http://127.0.0.1:${port}/`;
-    const preview = spawn(viteBin, ['preview', '--host', '127.0.0.1', '--port', String(port), '--strictPort'], {
-      cwd: workspace,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
+    const appServerPath = path.join(workspace, 'server', 'appServer.mjs');
+    const preview = fs.existsSync(appServerPath)
+      ? spawn('node', [appServerPath], {
+          cwd: workspace,
+          env: { ...process.env, PORT: String(port), HOST: '127.0.0.1' },
+          stdio: ['ignore', 'pipe', 'pipe'],
+        })
+      : spawn(viteBin, ['preview', '--host', '127.0.0.1', '--port', String(port), '--strictPort'], {
+          cwd: workspace,
+          stdio: ['ignore', 'pipe', 'pipe'],
+        });
 
     const results: VerificationCheckResult[] = [];
     const started = Date.now();

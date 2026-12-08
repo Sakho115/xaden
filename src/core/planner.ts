@@ -27,29 +27,29 @@ export function analyzeIntent(rawPrompt: string): IntentAnalysis {
   const lower = cleaned.toLowerCase();
 
   let domain: IntentAnalysis['domain'] = 'general-3d';
-  if (/solar\s*system|planet|orbit|space|galaxy|cosmos/.test(lower)) {
-    domain = 'solar-system';
-  } else if (/car\s*config|vehicle|automotive|configurator|customizer/.test(lower)) {
-    domain = 'configurator';
-  } else if (/e-?commerce|store|shop|product|cart|checkout|catalog/.test(lower)) {
-    domain = 'ecommerce-3d';
-  } else if (/city|urban|architect|building|skyline|interior/.test(lower)) {
-    domain = 'architecture-viz';
-  } else if (/game|multiplayer|arena|arcade|player|collision|score/.test(lower)) {
-    domain = 'game-3d';
-  } else if (/desktop|operating\s*system|window\s*manager|\bos\b/.test(lower)) {
+  if (/\b(operating[\s-]*system|desktop\s+os|spatial\s+desktop|window\s*manager|interactive.*\bdesktop\b|\bdesktop\b.*\bwindows\b|\bos\b)\b/.test(lower)) {
     domain = 'desktop-os';
-  } else if (/lab|chemistry|molecule|physics\s*lab|experiment|reactor/.test(lower)) {
+  } else if (/\b(solar\s*system|planets?|orbits?|outer\s*space|galaxy|cosmos)\b/.test(lower)) {
+    domain = 'solar-system';
+  } else if (/\b(car\s*config\w*|vehicle|automotive|configurator|customizer)\b/.test(lower)) {
+    domain = 'configurator';
+  } else if (/\b(e-?commerce|store|storefront|shop|cart|checkout|catalog)\b/.test(lower)) {
+    domain = 'ecommerce-3d';
+  } else if (/\b(city|urban|architect\w*|building|skyline|interior)\b/.test(lower)) {
+    domain = 'architecture-viz';
+  } else if (/\b(game|multiplayer|arena|arcade|player|collision|score)\b/.test(lower)) {
+    domain = 'game-3d';
+  } else if (/\b(lab|chemistry|molecules?|physics\s*lab|experiments?|reactors?)\b/.test(lower)) {
     domain = 'virtual-lab';
-  } else if (/simulation|fluid|wave|particle\s*sim|climate|scientific/.test(lower)) {
+  } else if (/\b(simulation|fluid|wave|particle\s*sim|climate|scientific)\b/.test(lower)) {
     domain = 'scientific-sim';
-  } else if (/digital\s*twin|factory|sensor|telemetry|iot|plant/.test(lower)) {
+  } else if (/\b(digital\s*twin|factory|sensors?|telemetry|iot|plant)\b/.test(lower)) {
     domain = 'digital-twin';
-  } else if (/dashboard|analytics|chart|graph|data\s*viz|metrics/.test(lower)) {
+  } else if (/\b(dashboard|analytics|charts?|graphs?|data\s*viz|metrics)\b/.test(lower)) {
     domain = 'data-viz';
-  } else if (/education|learn|anatomy|classroom|tutorial|museum/.test(lower)) {
+  } else if (/\b(education|learning|anatomy|classroom|tutorial|museum)\b/.test(lower)) {
     domain = 'education-3d';
-  } else if (/portfolio|showcase|personal\s*site|resume/.test(lower)) {
+  } else if (/\b(portfolio|showcase|personal\s*site|resume)\b/.test(lower)) {
     domain = 'portfolio';
   }
 

@@ -11,6 +11,8 @@
     "preview": "vite preview",
     "server": "tsc -p tsconfig.server.json && node dist-server/server/httpServer.js",
     "xaden": "tsc -p tsconfig.server.json && node dist-server/cli/xaden.js",
+    "demos": "tsc -p tsconfig.server.json && node scripts/generateDemos.mjs",
+    "benchmark": "tsc -p tsconfig.server.json && node benchmarks/runBenchmarks.mjs",
     "test": "tsc -p tsconfig.server.json && node --test dist-server/tests/*.test.js"
   },
   "dependencies": {
